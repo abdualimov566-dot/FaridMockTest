@@ -994,18 +994,24 @@ function showReview(){
   let html = "";
 
   for(let i = 0; i < MC_COUNT; i++){
-    const user = answers[i] || "Javob berilmagan";
+    const user = answers[i] || "";
     const correct = answerKey[i];
     const isCorrect = user === correct;
+
+    const status = !user
+      ? "JAVOB BERILMAGAN"
+      : isCorrect ? "✓ TO‘G‘RI" : "✗ NOTO‘G‘RI";
+
+    const color = !user
+      ? "#aaaaaa"
+      : isCorrect ? "#55dd88" : "#ff7777";
 
     html += `
       <div class="panel">
         <b>${i+1}-savol</b>
-        <p>Sizning javobingiz: ${user}</p>
+        <p>Sizning javobingiz: ${user || "Javob berilmagan"}</p>
         <p>To‘g‘ri javob: ${correct}</p>
-        <b style="color:${isCorrect ? '#55dd88' : '#ff7777'}">
-          ${isCorrect ? "✓ TO‘G‘RI" : "✗ NOTO‘G‘RI"}
-        </b>
+        <b style="color:${color}">${status}</b>
       </div>
     `;
   }
@@ -1021,12 +1027,18 @@ function showReview(){
       const isCorrect = answer !== "" &&
         normalizeAnswer(answer) === normalizeAnswer(key[j]);
 
+      const status = !answer
+        ? "JAVOB BERILMAGAN"
+        : isCorrect ? "✓ TO‘G‘RI" : "✗ NOTO‘G‘RI";
+
+      const color = !answer
+        ? "#aaaaaa"
+        : isCorrect ? "#55dd88" : "#ff7777";
+
       html += `
         <p>${part}) Sizning javobingiz: ${escapeHtml(answer || "Javob berilmagan")}</p>
         <p>To‘g‘ri javob: ${escapeHtml(key[j])}</p>
-        <b style="color:${isCorrect ? '#55dd88' : '#ff7777'}">
-          ${isCorrect ? "✓ TO‘G‘RI" : "✗ NOTO‘G‘RI"}
-        </b>
+        <b style="color:${color}">${status}</b>
       `;
     });
 
