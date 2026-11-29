@@ -85,6 +85,7 @@ window.MathJax = {tex:{inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[',
     <h2>🏆 TEST YAKUNLANDI!</h2>
     <p class="result-score" id="scoreText"></p>
     <p id="resultText"></p>
+    <div id="review"></div>
     <button id="restartBtn">QAYTA BOSHLASH</button>
   </section>
 </main>
@@ -947,37 +948,114 @@ function normalizeAnswer(value){
 function finish(auto){
   if(examFinished) return;
   if(!auto && !confirm("Testni yakunlaysizmi?")) return;
+
   examFinished = true;
   clearInterval(timerInterval);
 
   let correct = 0;
   let attempted = 0;
 
-  for(let i=0; i<MC_COUNT; i++){
+  for(let i = 0; i < MC_COUNT; i++){
     if(hasAnswer(i)){
       attempted++;
       if(answers[i] === answerKey[i]) correct++;
     }
   }
-  for(let i=MC_COUNT; i<TOTAL_QUESTIONS; i++){
+
+  for(let i = MC_COUNT; i < TOTAL_QUESTIONS; i++){
     const user = answers[i] || {};
-    const key = writtenKey[i-MC_COUNT] || ["",""];
-    ["A","B"].forEach((part, j) => {
+    const key = writtenKey[i - MC_COUNT] || ["",""];
+
+    ["A","B"].forEach((part,j) => {
       if((user[part] || "").trim() !== ""){
         attempted++;
-        if(normalizeAnswer(user[part]) === normalizeAnswer(key[j])) correct++;
+        if(normalizeAnswer(user[part]) === normalizeAnswer(key[j])){
+          correct++;
+        }
       }
     });
   }
 
   const maxScore = 55;
   const percent = (correct / maxScore * 100).toFixed(1);
+
   $("exam").classList.add("hidden");
   $("result").classList.remove("hidden");
+
   $("scoreText").textContent = `${correct} / ${maxScore} ball`;
   $("resultText").textContent =
     `Foiz: ${percent}%. Kiritilgan javoblar: ${attempted}. ` +
-    (auto ? "Vaqt tugagani uchun test avtomatik yakunlandi." : "Test yakunlandi.");
+    (auto ? "Vaqt tugadi." : "Test yakunlandi.");
+
+  showReview();
+}
+
+function showReview(){
+  let html = "";
+
+  for(let i = 0; i < MC_COUNT; i++){
+    const user = answers[i] || "Javob berilmagan";
+    const correct = answerKey[i];
+    const isCorrect = user === correct;
+
+    html += `
+      <div class="panel">
+        <b>${i+1}-savol</b>
+        <p>Sizning javobingiz: ${user}</p>
+        <p>To‘g‘ri javob: ${correct}</p>
+        <b style="color:${isCorrect ? '#55dd88' : '#ff7777'}">
+          ${isCorrect ? "✓ TO‘G‘RI" : "✗ NOTO‘G‘RI"}
+        </b>
+      </div>
+    `;
+  }
+
+  for(let i = MC_COUNT; i < TOTAL_QUESTIONS; i++){
+    const user = answers[i] || {};
+    const key = writtenKey[i - MC_COUNT] || ["",""];
+
+    html += `<div class="panel"><b>${i+1}-savol</b>`;
+
+    ["A","B"].forEach((part,j) => {
+      const answer = (user[part] || "").trim();
+      const isCorrect = answer !== "" &&
+        normalizeAnswer(answer) === normalizeAnswer(key[j]);
+
+      html += `
+        <p>${part}) Sizning javobingiz: ${escapeHtml(answer || "Javob berilmagan")}</p>
+        <p>To‘g‘ri javob: ${escapeHtml(key[j])}</p>
+        <b style="color:${isCorrect ? '#55dd88' : '#ff7777'}">
+          ${isCorrect ? "✓ TO‘G‘RI" : "✗ NOTO‘G‘RI"}
+        </b>
+      `;
+    });
+
+    html += `</div>`;
+  }
+
+  $("review").innerHTML = html;
+}
+function showReview(){
+  let html = "";
+
+  for(let i = 0; i < MC_COUNT; i++){
+    const user = answers[i] || "Javob berilmagan";
+    const correct = answerKey[i];
+    const isCorrect = user === correct;
+
+    html += `
+      <div class="panel">
+        <b>${i+1}-savol</b>
+        <p>Sizning javobingiz: ${user}</p>
+        <p>To‘g‘ri javob: ${correct}</p>
+        <b style="color:${isCorrect ? '#55dd88' : '#ff7777'}">
+          ${isCorrect ? "✓ TO‘G‘RI" : "✗ NOTO‘G‘RI"}
+        </b>
+      </div>
+    `;
+  }
+
+  $("review").innerHTML = html;
 }
 </script>
 </body>
