@@ -23,6 +23,16 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .question{font-size:20px;line-height:1.65;margin:22px 0;white-space:pre-wrap}
 .option{display:block;width:100%;text-align:left;margin:10px 0;background:#292929;color:#fff;border:1px solid #555;white-space:normal;line-height:1.5}
 .option.selected{background:#59471e;border:1px solid var(--gold2)}
+.option.correct{
+  background:#155c35;
+  border:2px solid #55dd88;
+  color:white;
+}
+.option.wrong{
+  background:#702525;
+  border:2px solid #ff7777;
+  color:white;
+}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:15px}
 .num{background:#292929;color:#fff;border:1px solid #555}
 .num.done{background:#806522;color:#fff}
@@ -874,14 +884,25 @@ $("question").innerHTML = q.text;
   }
 
   if(current < MC_COUNT){
-    $("options").innerHTML = q.options.map((option, index) => {
-     const letter = current >= 32 ? ["A","B","C","D","E","F"][index] : ["A","B","C","D"][index];
-      const selected = answers[current] === letter ? "selected" : "";
-      return `<button class="option ${selected}" data-answer="${letter}">${letter}) ${escapeHtml(option)}</button>`;
-    }).join("");
-    $("options").querySelectorAll("[data-answer]").forEach(btn => {
-      btn.addEventListener("click", () => choose(btn.dataset.answer));
-    });
+   $("options").innerHTML = q.options.map((option, index) => {
+  const letter = current >= 32
+    ? ["A","B","C","D","E","F"][index]
+    : ["A","B","C","D"][index];
+
+  const chosen = answers[current];
+  let status = "";
+
+  if(chosen){
+    if(letter === answerKey[current]){
+      status = "correct";
+    } else if(letter === chosen){
+      status = "wrong";
+    }
+  }
+
+  const selected = chosen === letter ? "selected" : "";
+  return `<button class="option ${selected} ${status}" data-answer="${letter}">${letter}) ${escapeHtml(option)}</button>`;
+}).join("");
   } else {
     const saved = answers[current] || {};
     $("options").innerHTML = `
@@ -926,7 +947,7 @@ function choose(letter){
   answers[current] = letter;
   render();
 }
-function writeAnswer(part, value){
+  function writeAnswer(part, value){
   if(!answers[current] || typeof answers[current] !== "object") answers[current] = {};
   answers[current][part] = value;
   const count = Object.keys(answers).filter(k => hasAnswer(Number(k))).length;
