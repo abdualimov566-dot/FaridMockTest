@@ -903,6 +903,9 @@ $("question").innerHTML = q.text;
   const selected = chosen === letter ? "selected" : "";
   return `<button class="option ${selected} ${status}" data-answer="${letter}">${letter}) ${escapeHtml(option)}</button>`;
 }).join("");
+$("options").querySelectorAll("[data-answer]").forEach(btn => {
+  btn.addEventListener("click", () => choose(btn.dataset.answer));
+});
   } else {
     const saved = answers[current] || {};
     $("options").innerHTML = `
